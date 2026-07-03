@@ -1,8 +1,8 @@
 # SoundCave GTM Agent
 
-**Finds real buyers in public communities, scores their intent with Claude, and writes you a ready-to-send, personalized reply for each — queued to Notion for human review. It never auto-posts.**
+**Finds real buyers in public communities, scores their intent with Claude, and writes you a ready-to-send, personalized reply for each — queued to a Google Sheet for human review. It never auto-posts.**
 
-A small, scheduled AI system built for the SoundCave soft launch. Each run it listens in the music communities where your buyers gather, finds people who need release/event visuals and have no design budget, scores how real each lead is, drafts a genuinely helpful peer reply for the good ones, and drops them into a Notion queue. **You stay the human who engages.**
+A small, scheduled AI system built for the SoundCave soft launch. Each run it listens in the music communities where your buyers gather, finds people who need release/event visuals and have no design budget, scores how real each lead is, drafts a genuinely helpful peer reply for the good ones, and drops them into a Google Sheet. **You stay the human who engages.**
 
 This repo is more than the script: it's an **end-to-end, AI-built GTM system** — the listening **agent** (`src/`), the **growth strategy** it feeds (`wiki/spec/growth-strategy.md`), and the **executable marketing assets** to run it (`gtm/` — hooks bank, content calendar, waitlist landing page). The goal is concrete: **the first 100 real users, then a repeatable process for the next 900.**
 
@@ -10,7 +10,7 @@ This repo is more than the script: it's an **end-to-end, AI-built GTM system** �
 listen  →  pull candidate threads from Reddit matching a buying signal
 score   →  rate intent 0–100 + tag the ICP segment         (Claude Haiku)
 draft   →  write a peer reply for leads that clear the bar   (Claude Sonnet)
-queue   →  push each qualified lead into Notion for review
+queue   →  append each qualified lead to a Google Sheet for review
 ```
 
 > **Why it's built this way.** Discovery and listening are deterministic — there's no reason to let a model click around Reddit. So this v1 is a scheduled workflow with Claude making only the judgment calls (*is this a real lead?* and *what's the right reply?*), not a fully model-driven loop. It's cheaper, more predictable, and far easier to debug. The upgrade path to a genuinely agentic loop is in the [Roadmap](#roadmap).
@@ -45,37 +45,43 @@ Ready-to-run collateral for the campaign:
 
 - [`gtm/hooks-bank.md`](gtm/hooks-bank.md) — opening lines by hook type, segment, and AEO target question.
 - [`gtm/content-calendar.md`](gtm/content-calendar.md) — a 4-week rollout cadence + per-post checklist.
-- [`gtm/landing/index.html`](gtm/landing/index.html) — a working waitlist landing page (open it in a browser); copy in [`landing-copy.md`](gtm/landing/landing-copy.md).
+- [`gtm/landing/`](gtm/landing/README.md) — a working waitlist landing page plus **hook-test variants** (`variants/pain-point`, `show-and-tell`, `contrarian`) for A/B testing which hook converts; shared styles/JS, copy in [`landing-copy.md`](gtm/landing/landing-copy.md).
 
-## The Notion database
+## The Google Sheet
 
-Create a database and add these properties with these **exact names and types**
-(the code matches on them). Then share the database with your Notion
-integration so the API key can write to it.
+Leads are appended as rows to a Google Sheet — **Sheets is the state**
+([decision 0002](wiki/decisions/0002-sheets-as-state.md)). The first row is a
+header with these columns, **in this exact order** (the code in
+`src/sinks/sheets.py` matches on it):
 
-| Property      | Type    | Notes                                            |
-|---------------|---------|--------------------------------------------------|
-| `Thread`      | Title   | The thread title                                 |
-| `Community`   | Select  | e.g. `r/edmproduction`                           |
-| `ICP segment` | Select  | matches `SEGMENTS` in config                     |
-| `Intent score`| Number  | 0–100                                            |
-| `Signal type` | Select  | e.g. `needs_flyer`, `design_cost_complaint`      |
-| `Promo policy`| Select  | `open` / `help_only` / `strict`                  |
-| `Status`      | Select  | seed with `New`; add `Reviewing/Posted/Converted`|
-| `Author`      | Text    | Reddit username                                  |
-| `Thread URL`  | URL     | used for dedupe — must exist                     |
+| Column          | Notes                                            |
+|-----------------|--------------------------------------------------|
+| `Thread`        | The thread title                                 |
+| `Community`     | e.g. `r/edmproduction`                           |
+| `ICP segment`   | matches `SEGMENTS` in config                     |
+| `Intent score`  | 0–100                                            |
+| `Signal type`   | e.g. `needs_flyer`, `design_cost_complaint`      |
+| `Promo policy`  | `open` / `help_only` / `strict`                  |
+| `Status`        | seeded with `New`; add `Reviewing/Posted/Converted` |
+| `Author`        | Reddit username                                  |
+| `Thread URL`    | used for dedupe — must exist                     |
+| `Why it surfaced` | the classifier's one-line reasoning            |
+| `Draft reply`   | the Sonnet-drafted reply to review before posting |
+| `Date added`    | ISO date the lead was appended                   |
 
-The "why it surfaced" note and the draft reply are written into each page's
-**body**, not properties.
+Unlike the old Notion version, the "why it surfaced" note and the draft reply are
+their own **columns**, not a page body.
 
 ## Setup
 
 1. **Reddit API creds**: create a "script" app at
    <https://www.reddit.com/prefs/apps> → gives you a client id + secret.
-2. **Notion**: create an internal integration at
-   <https://www.notion.com/my-integrations>, copy its key, build the database
-   above, share the database with the integration, and grab the database id
-   from its URL.
+2. **Google Sheets** (no Google Cloud needed): open the leads sheet →
+   **Extensions → Apps Script**, paste [`scripts/apps_script/Code.gs`](scripts/apps_script/Code.gs),
+   and **Deploy → New deployment → Web app** (*Execute as: Me*, *Who has access:
+   Anyone*). Authorize it (it's your own script), copy the `/exec` URL into
+   `SHEETS_WEBHOOK_URL`. Optionally add a `TOKEN` script property and set the
+   same value in `SHEETS_WEBHOOK_TOKEN`. The agent POSTs leads to that URL.
 3. **Anthropic**: an API key from the Anthropic console.
 4. Copy `.env.example` → `.env` and fill it in (local runs), **or** add the same
    keys as GitHub repository secrets (scheduled runs).
@@ -108,6 +114,9 @@ runs it daily at ~8am UK. Trigger a manual run any time from the **Actions** tab
   threads into pain points, head questions, and content angles — feeding the
   [growth strategy](wiki/spec/growth-strategy.md) instead of going 1:1. Specced
   in [`wiki/features/content_engine.md`](wiki/features/content_engine.md).
+- **Content Planner (full GTM loop)**: research → script → produce → plan →
+  publish → learn, with X scheduling automated and Reddit posting kept human.
+  Specced in [`wiki/features/content_planner.md`](wiki/features/content_planner.md).
 - **Sample asset in the outreach**: call your SoundCave pipeline (Fal/Replicate)
   to generate an actual flyer/cover in the relevant style and attach it to the
   draft. This is the single biggest conversion lever.
@@ -121,6 +130,6 @@ runs it daily at ~8am UK. Trigger a manual run any time from the **Actions** tab
 Re-home the loop in the Claude Agent SDK / Claude Code so the model itself
 decides each run: which communities to prioritise this week, whether to go
 deeper on a hot thread, when to generate a sample vs. just reply. Same tools
-(Reddit, Notion, SoundCave, web search) become its action space; the cron just
+(Reddit, Google Sheets, SoundCave, web search) become its action space; the cron just
 triggers it. Reach for this only when a fixed pipeline genuinely can't express
 what you want — not before.

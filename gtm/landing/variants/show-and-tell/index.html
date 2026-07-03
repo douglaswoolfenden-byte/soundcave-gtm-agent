@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!--
+  HOOK-TEST VARIANT: "show-and-tell" — leads with speed/volume (the visible result).
+  Identical to the control except the hero block + data-variant. Shared styles/JS.
+  See ../../README.md for the test setup.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SoundCave — 10 covers before your coffee goes cold</title>
+<meta name="description" content="AI media generation for music. Covers, single & EP art, flyers and promo graphics in named styles — fast and cheap. Join the early-access waitlist." />
+<link rel="stylesheet" href="../../styles.css" />
+</head>
+<body data-variant="show-and-tell">
+<div class="wrap">
+
+  <nav>
+    <div class="brand"><span class="dot"></span> SoundCave</div>
+    <a class="nav-cta" href="#waitlist">Get early access →</a>
+  </nav>
+
+  <header>
+    <span class="eyebrow">AI media generation for music</span>
+    <h1>10 release-ready covers before your <span class="grad">coffee goes cold.</span></h1>
+    <p class="sub">Type your track, pick a style, and get a full pack — covers, single &amp; EP art, flyers, social posts — in named styles, in seconds. No brief, no designer, no week-long back-and-forth.</p>
+    <div class="cta-row">
+      <a class="btn" href="#waitlist">Get early access</a>
+      <span class="cta-note">Join the waitlist — no spend, no commitment.</span>
+    </div>
+
+    <div class="showcase" aria-label="Sample outputs (placeholders)">
+      <div class="tile t1"><span>Single cover</span></div>
+      <div class="tile t2"><span>EP art</span></div>
+      <div class="tile t3"><span>Gig flyer</span></div>
+      <div class="tile t4"><span>IG square</span></div>
+      <div class="tile t5"><span>Album art</span></div>
+      <div class="tile t6"><span>Story</span></div>
+      <div class="tile t7"><span>Promo banner</span></div>
+      <div class="tile t8"><span>Visualizer</span></div>
+    </div>
+  </header>
+
+  <section id="problem">
+    <p class="kicker">The problem</p>
+    <h2>The music's done. Now you need six pieces of artwork by Friday.</h2>
+    <p class="lead">A designer wants £150 for a song forty people will hear. Canva eats your evening. Stock looks like stock. So the artwork becomes the part of every release that everyone dreads — and rushes.</p>
+  </section>
+
+  <section id="how">
+    <p class="kicker">How it works</p>
+    <h2>Three steps to a full release pack.</h2>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Tell it about your release</h3><p>A track, a vibe, or just a title. No brief, no meeting.</p></div>
+      <div class="step"><div class="num">2</div><h3>Pick a style</h3><p>Named looks like <em>Etchings</em>, with more in development.</p></div>
+      <div class="step"><div class="num">3</div><h3>Get the whole pack</h3><p>Cover, single/EP art, social squares, flyer — ready to post.</p></div>
+    </div>
+
+    <div class="styles">
+      <div class="style"><b>Etchings</b><small>Signature style</small></div>
+      <div class="style"><b>More soon</b><small>In development</small></div>
+    </div>
+  </section>
+
+  <section id="who">
+    <p class="kicker">Who it's for</p>
+    <h2>The people who need visuals every release — and a budget that won't stretch.</h2>
+    <div class="who">
+      <span class="chip">DJs &amp; electronic producers</span>
+      <span class="chip">Event &amp; club-night promoters</span>
+      <span class="chip">Small labels &amp; artist managers</span>
+      <span class="chip">Singer-songwriters &amp; bands</span>
+      <span class="chip">Hip-hop &amp; bedroom pop</span>
+    </div>
+  </section>
+
+  <section id="waitlist">
+    <div class="signup">
+      <p class="kicker">Early access</p>
+      <h2>Be first in.</h2>
+      <p class="lead">SoundCave is in soft launch. Join the waitlist and you'll hear first — and help shape what we build.</p>
+
+      <form id="waitlist-form">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="you@email.com" required />
+
+        <label for="role">What do you make?</label>
+        <select id="role" name="role">
+          <option value="">Select one…</option>
+          <option>DJ / producer</option>
+          <option>Promoter</option>
+          <option>Label / manager</option>
+          <option>Artist (singer-songwriter, band, hip-hop, etc.)</option>
+          <option>Other</option>
+        </select>
+
+        <label for="source">How did you hear about us?</label>
+        <input type="text" id="source" name="source" placeholder="Reddit, X, a friend…" />
+
+        <button class="btn" type="submit">Join the waitlist</button>
+      </form>
+
+      <div class="ok" id="ok">
+        <strong>You're on the list. 🎧</strong><br />
+        We'll be in touch the moment early access opens. <em>(Demo: this form isn't wired to a backend yet — your details were logged to the console, not sent anywhere.)</em>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <p class="kicker">FAQ</p>
+    <h2>The short version.</h2>
+    <div class="faq">
+      <details><summary>Is it live yet?</summary><p>Not yet — this is the early-access waitlist for the soft launch.</p></details>
+      <details><summary>What will it cost?</summary><p>Built to be cheap for people with no design budget. Pricing is still TBD; waitlisters hear first.</p></details>
+      <details><summary>Do I need design skills?</summary><p>No. That's the entire point.</p></details>
+      <details><summary>What can it make?</summary><p>Covers, single/EP art, promo graphics, social posts and flyers — in named styles.</p></details>
+    </div>
+  </section>
+
+  <footer>
+    <span>© SoundCave — AI media generation for music.</span>
+    <span>Soft launch · waitlist open</span>
+  </footer>
+
+</div>
+<script src="../../app.js"></script>
+</body>
+</html>
